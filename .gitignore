@@ -1,0 +1,68 @@
+# Mabatau Group website.
+# WordPress core is installed on the host. This repo tracks the custom theme and mabatau-core.
+# This repo is public. Notes, content waiting for approval and photos stay on this machine.
+
+# WordPress core
+/wp-admin/
+/wp-includes/
+/index.php
+/license.txt
+/readme.html
+/wp-activate.php
+/wp-blog-header.php
+/wp-comments-post.php
+/wp-cron.php
+/wp-links-opml.php
+/wp-load.php
+/wp-login.php
+/wp-mail.php
+/wp-settings.php
+/wp-signup.php
+/wp-trackback.php
+/xmlrpc.php
+/wp-config-sample.php
+
+# Secrets and local config. Never commit these.
+/wp-config.php
+/wp-config-prod.php
+/.env
+/.env.*
+!.env.example
+
+# Local only: project docs and editor tooling
+/AGENTS.md
+/CLAUDE.md
+/docs/
+/.cursor/
+/.claude/
+/.vscode/
+/.superpowers/
+
+# Uploads, cache, logs
+/wp-content/uploads/
+/wp-content/upgrade/
+/wp-content/cache/
+/wp-content/backup*/
+/wp-content/debug.log
+*.log
+*.tmp
+
+# Themes and plugins shipped with WordPress
+/wp-content/themes/twentytwentyfive/
+/wp-content/themes/twentytwentyfour/
+/wp-content/themes/twentytwentythree/
+/wp-content/plugins/akismet/
+/wp-content/plugins/hello.php
+
+# Local server rules
+/.htaccess
+
+# OS / Python
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Not public: photos and starter content. They ship with the deploy package instead.
+/wp-content/themes/mabatau/assets/images/*.jpg
+/wp-content/plugins/mabatau-core/data/
