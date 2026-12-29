@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 </div>
 <!-- /wp:group -->
 <!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"mb-cover mb-focus-top"} -->
-<figure class="wp-block-image size-full mb-cover mb-focus-top"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/seedling.jpg' ) ); ?>" alt="A man kneeling in a planted field, holding a seedling up to the camera"/></figure>
+<figure class="wp-block-image size-full mb-cover mb-focus-top"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/seedling.jpg' ) ); ?>" alt="Thapelo Mabaleng, founder of Mabatau, kneeling in a planted field and holding a seedling up to the camera"/></figure>
 <!-- /wp:image -->
 </div>
 <!-- /wp:group -->

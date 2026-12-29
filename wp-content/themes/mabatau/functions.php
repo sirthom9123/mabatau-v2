@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MABATAU_THEME_VERSION', '0.1.1' );
+define( 'MABATAU_THEME_VERSION', '0.1.2' );
 
 /**
  * Theme supports and editor styles.

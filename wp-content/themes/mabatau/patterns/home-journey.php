@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:group {"className":"mb-split mb-split--wide","layout":{"type":"default"}} -->
 <div class="wp-block-group mb-split mb-split--wide">
 <!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"mb-photo mb-photo--tall"} -->
-<figure class="wp-block-image size-full mb-photo mb-photo--tall"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/harvest.jpg' ) ); ?>" alt="A man standing on the back of a bakkie loaded with freshly cut cabbages"/></figure>
+<figure class="wp-block-image size-full mb-photo mb-photo--tall"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/harvest.jpg' ) ); ?>" alt="Thapelo Mabaleng, founder of Mabatau, standing on the back of a bakkie loaded with freshly cut cabbages"/></figure>
 <!-- /wp:image -->
 <!-- wp:group {"layout":{"type":"default"}} -->
 <div class="wp-block-group">
