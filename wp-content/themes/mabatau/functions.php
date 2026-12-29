@@ -135,3 +135,19 @@ function mabatau_theme_current_link( $content, $block ) {
 	return $tags->get_updated_html();
 }
 add_filter( 'render_block_core/navigation-link', 'mabatau_theme_current_link', 10, 2 );
+
+/**
+ * Tell screen reader users when a link opens a new tab.
+ *
+ * @param string $content Rendered block.
+ * @return string
+ */
+function mabatau_theme_new_tab_hint( $content ) {
+	return (string) preg_replace(
+		'#(<a\b[^>]*\btarget="_blank"[^>]*>.*?)</a>#s',
+		'$1<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'mabatau' ) . '</span></a>',
+		$content
+	);
+}
+add_filter( 'render_block_core/navigation-link', 'mabatau_theme_new_tab_hint', 20 );
+add_filter( 'render_block_core/paragraph', 'mabatau_theme_new_tab_hint', 20 );

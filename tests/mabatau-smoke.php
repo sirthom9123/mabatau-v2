@@ -50,11 +50,14 @@ foreach ( array_keys( mabatau_setup_pages() ) as $path ) {
 foreach ( mabatau_redirects_builtin() as $from => $to ) {
 	foreach ( array( $from, $from . '/' ) as $old ) {
 		list( $code, , $location ) = fetch( $old );
-		check( "$old 301 to $to", 301 === $code && $base . $to === $location, "$code $location" );
+		check( "$old 301 to $to", 301 === $code && ( str_starts_with( $to, '/' ) ? $base . $to : $to ) === $location, "$code $location" );
 	}
 }
 check( 'new service page is not redirected', '' === mabatau_redirect_target( '/services/water-and-pump-services/' ) );
 check( 'extra redirects: only paths on this site', '/old/ /new/' === mabatau_redirects_sanitize_text( "/old/ /new/\nnope\n/x https://evil.example/\n/ /loop/\n/same /same/" ) );
+preg_match_all( '#<a\b[^>]*href="https://mse-training\.co\.za/"[^>]*>#', fetch( '/' )[1], $school );
+check( 'School of Excellence links (menu, band, footer) open the training site in a new tab', 3 === count( $school[0] ) && 3 === count( preg_grep( '#target="_blank"#', $school[0] ) ) && 3 === count( preg_grep( '#noopener#', $school[0] ) ), implode( ' ', $school[0] ) );
+check( 'School of Excellence has no page here', 404 === fetch( '/school-of-excellence/' )[0] );
 check( 'unknown page is 404', 404 === fetch( '/no-such-page/' )[0] );
 check( 'empty projects archive is 404', wp_count_posts( 'mabatau_project' )->publish > 0 || 404 === fetch( '/projects/' )[0] );
 
@@ -88,10 +91,16 @@ $send( array( MABATAU_FORM_HONEYPOT => 'spam' ) );
 $send( array( 'mf_ts' => mabatau_form_stamp() ) );
 wp_cache_flush();
 check( 'honeypot and too-fast posts are not saved', $before === $count() );
+$fast = $send( array( 'mf_ts' => mabatau_form_stamp() ) )[2];
+check( 'too fast: told it was not sent', ! str_contains( $fast, 'sent=1' ) && str_contains( fetch( (string) str_replace( $base, '', strtok( $fast, '#' ) ) )[1], 'Nothing was sent yet' ) );
 $back = $send( array( 'consent' => '' ) )[2];
 $page = fetch( (string) str_replace( $base, '', strtok( $back, '#' ) ) )[1];
 check( 'no consent: sent back with message and old values', str_contains( $page, 'mf-consent-error' ) && str_contains( $page, 'Smoke &quot;Test&quot;' ) );
-$sent = $send( array() );
+preg_match( '#name="mf_ts" value="([^"]+)"#', $page, $stamp );
+check( 'after an error the first timestamp is kept, so a quick fix goes through', mabatau_form_age( $stamp[1] ?? '' ) >= 30 );
+$cache = wp_remote_retrieve_header( wp_remote_get( $base . '/contact/' ), 'cache-control' );
+check( 'pages with the form are not cached', str_contains( (string) $cache, 'no-store' ), (string) $cache );
+$sent = $send( array( 'mf_ts' => $stamp[1] ?? '' ) );
 wp_cache_flush();
 $ids = get_posts( array( 'post_type' => 'mabatau_enquiry', 'post_status' => 'private', 'posts_per_page' => 1, 'fields' => 'ids' ) );
 check( 'good enquiry is saved once', 303 === $sent[0] && str_contains( $sent[2], 'sent=1' ) && $before + 1 === $count(), $sent[0] . ' ' . $sent[2] );
@@ -130,6 +139,11 @@ check( 'journey and Home show the milestones', count( mabatau_get_milestones() )
 check( 'file editing and XML-RPC off', DISALLOW_FILE_EDIT && false === apply_filters( 'xmlrpc_enabled', true ) );
 check( 'users hidden from REST', 404 === fetch( '/wp-json/wp/v2/users' )[0] );
 check( 'WordPress version hidden', ! str_contains( fetch( '/' )[1], 'ver=' . get_bloginfo( 'version' ) ) );
+
+$login = get_users( array( 'role' => 'administrator', 'number' => 1 ) )[0];
+check( 'author archive and search are 404', 404 === fetch( '/author/' . $login->user_nicename . '/' )[0] && 404 === fetch( '/?s=water' )[0] );
+$embed = fetch( '/wp-json/oembed/1.0/embed?url=' . rawurlencode( $base . '/contact/' ) );
+check( 'oEmbed does not name the author', 200 === $embed[0] && ! str_contains( $embed[1], 'author_' ) );
 
 echo $failed ? "$failed FAILED\n" : "ALL PASSED\n";
 exit( $failed ? 1 : 0 );

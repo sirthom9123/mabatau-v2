@@ -25,6 +25,21 @@ add_action( 'init', 'mabatau_forms_register_assets' );
 add_shortcode( 'mabatau_enquiry', 'mabatau_enquiry_shortcode' );
 
 /**
+ * Never cache a page with the form: it holds a nonce, and after an error the visitor's own details.
+ */
+function mabatau_form_no_cache() {
+	if ( ! is_singular() || ! has_shortcode( (string) get_queried_object()->post_content, 'mabatau_enquiry' ) ) {
+		return;
+	}
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- shared by cache plugins.
+	}
+	nocache_headers();
+	header( 'Cache-Control: no-cache, no-store, must-revalidate, max-age=0, private' );
+}
+add_action( 'template_redirect', 'mabatau_form_no_cache' );
+
+/**
  * The form fields.
  *
  * @return array<string,array<string,mixed>>
@@ -152,7 +167,7 @@ function mabatau_enquiry_shortcode() {
 		<?php wp_nonce_field( 'mabatau_enquiry', 'mf_nonce', false ); ?>
 		<input type="hidden" name="action" value="mabatau_enquiry">
 		<input type="hidden" name="mf_page" value="<?php echo esc_attr( (string) get_queried_object_id() ); ?>">
-		<input type="hidden" name="mf_ts" value="<?php echo esc_attr( mabatau_form_stamp() ); ?>">
+		<input type="hidden" name="mf_ts" value="<?php echo esc_attr( $state['stamp'] ?? mabatau_form_stamp() ); ?>">
 		<div class="mf-hp" aria-hidden="true">
 			<label for="mf-hp"><?php esc_html_e( 'Leave this empty', 'mabatau' ); ?></label>
 			<input type="text" id="mf-hp" name="<?php echo esc_attr( MABATAU_FORM_HONEYPOT ); ?>" value="" tabindex="-1" autocomplete="off">
@@ -298,17 +313,6 @@ function mabatau_form_return( $args ) {
 }
 
 /**
- * Honeypot and timing checks.
- *
- * @param array<string,mixed> $input Unslashed POST data.
- * @return bool True if the request should be dropped.
- */
-function mabatau_form_is_spam( $input ) {
-	return ! empty( $input[ MABATAU_FORM_HONEYPOT ] )
-		|| mabatau_form_age( is_string( $input['mf_ts'] ?? null ) ? $input['mf_ts'] : '' ) < MABATAU_FORM_MIN_SECONDS;
-}
-
-/**
  * Per-IP rate limit. Counts this attempt and says whether it is over the limit.
  *
  * @return bool
@@ -331,7 +335,7 @@ function mabatau_handle_enquiry() {
 		mabatau_form_return( array( 'mf_err' => 'expired' ) );
 	}
 	$input = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitised in mabatau_validate_enquiry().
-	if ( mabatau_form_is_spam( $input ) ) {
+	if ( ! empty( $input[ MABATAU_FORM_HONEYPOT ] ) ) {
 		// Look like a success to a bot. Nothing is saved.
 		mabatau_form_return( array( 'sent' => '1' ) );
 	}
@@ -341,6 +345,13 @@ function mabatau_handle_enquiry() {
 	}
 
 	list( $clean, $errors ) = mabatau_validate_enquiry( $input );
+
+	// Too fast looks like a bot, but it can be a person with autofill: say so, never pretend it was sent.
+	$stamp = is_string( $input['mf_ts'] ?? null ) ? $input['mf_ts'] : '';
+	$age   = mabatau_form_age( $stamp );
+	if ( $age < MABATAU_FORM_MIN_SECONDS && ! $errors ) {
+		$errors['form'] = __( 'That was very quick, so we stopped it as possible spam. Nothing was sent yet. Please press Send enquiry again.', 'mabatau' );
+	}
 	if ( $errors ) {
 		$token = strtolower( wp_generate_password( 20, false ) );
 		set_transient(
@@ -348,6 +359,8 @@ function mabatau_handle_enquiry() {
 			array(
 				'errors' => $errors,
 				'values' => $clean,
+				// Keep the first timestamp, so a quick correction is not taken for a bot.
+				'stamp'  => $age < 0 ? mabatau_form_stamp() : $stamp,
 			),
 			10 * MINUTE_IN_SECONDS
 		);

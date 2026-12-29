@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:navigation {"ariaLabel":"Main","overlayMenu":"never","layout":{"type":"flex"}} -->
 <!-- wp:navigation-link {"label":"Our journey","url":"/our-journey/","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"What we do","url":"/services/","kind":"custom"} /-->
-<!-- wp:navigation-link {"label":"School of Excellence","url":"/school-of-excellence/","kind":"custom"} /-->
+<!-- wp:navigation-link {"label":"School of Excellence","opensInNewTab":true,"rel":"noopener","url":"https://mse-training.co.za/","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Talk to us","url":"/contact/","kind":"custom","className":"mb-nav-button"} /-->
 <!-- /wp:navigation -->
 </div>

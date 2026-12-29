@@ -74,6 +74,31 @@ function mabatau_block_author_scan() {
 add_action( 'template_redirect', 'mabatau_block_author_scan', 1 );
 
 /**
+ * No author archives (they show the login name) and no search page (the site has no search box).
+ */
+function mabatau_close_unused_views() {
+	if ( is_author() || is_search() ) {
+		global $wp_query;
+		$wp_query->set_404();
+		status_header( 404 );
+		nocache_headers();
+	}
+}
+add_action( 'template_redirect', 'mabatau_close_unused_views', 2 );
+
+/**
+ * Keep the author's login name out of oEmbed responses.
+ *
+ * @param array $data oEmbed data.
+ * @return array
+ */
+function mabatau_oembed_hide_author( $data ) {
+	unset( $data['author_name'], $data['author_url'] );
+	return $data;
+}
+add_filter( 'oembed_response_data', 'mabatau_oembed_hide_author', 20 );
+
+/**
  * Hide the REST users endpoints from visitors (the block editor still works when logged in).
  *
  * @param array $endpoints REST endpoints.
@@ -120,13 +145,20 @@ add_filter( 'authenticate', 'mabatau_login_check_lock', 30 );
 
 /**
  * Count a failed login.
+ *
+ * @param string        $username Username tried.
+ * @param WP_Error|null $error    Why it failed.
  */
-function mabatau_login_failed() {
+function mabatau_login_failed( $username, $error = null ) {
+	// Opening the login page while locked out also lands here. Do not restart the clock.
+	if ( is_wp_error( $error ) && 'mabatau_locked' === $error->get_error_code() ) {
+		return;
+	}
 	$key   = 'mabatau_login_' . mabatau_client_key();
 	$fails = (int) get_transient( $key );
 	set_transient( $key, $fails + 1, MABATAU_LOGIN_LOCK_SECS );
 }
-add_action( 'wp_login_failed', 'mabatau_login_failed' );
+add_action( 'wp_login_failed', 'mabatau_login_failed', 10, 2 );
 
 /**
  * Clear the counter after a good login.
@@ -143,6 +175,12 @@ add_action( 'wp_login', 'mabatau_login_ok' );
  * @return string
  */
 function mabatau_login_generic_error( $error ) {
+	// Password reset uses this filter too, and needs its own messages.
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check.
+	$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login';
+	if ( 'login' !== $action ) {
+		return $error;
+	}
 	if ( str_contains( (string) $error, __( 'Too many failed login attempts', 'mabatau' ) ) ) {
 		return $error;
 	}

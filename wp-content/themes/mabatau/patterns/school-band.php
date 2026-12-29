@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 <p class="mb-medium has-medium-font-size">Mabatau School of Excellence, in the Free State, trains people in agriculture, welding, bricklaying and plumbing.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph {"className":"mb-link"} -->
-<p class="mb-link"><a href="/school-of-excellence/">Ask about training</a></p>
+<p class="mb-link"><a href="https://mse-training.co.za/" target="_blank" rel="noreferrer noopener">Visit the School of Excellence</a></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->

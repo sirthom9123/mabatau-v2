@@ -19,7 +19,7 @@ function mabatau_redirects_builtin() {
 		'/services/1'              => '/services/agricultural-development/',
 		'/services/2'              => '/services/water-and-pump-services/',
 		'/services/3'              => '/services/construction-and-civil-works/',
-		'/services/4'              => '/school-of-excellence/',
+		'/services/4'              => 'https://mse-training.co.za/',
 		'/1/agricultural-solution' => '/services/agricultural-development/',
 		'/2/borehole-pump-service' => '/services/water-and-pump-services/',
 		'/3/construction'          => '/services/construction-and-civil-works/',
@@ -70,7 +70,7 @@ function mabatau_redirects_custom() {
  * Work out where a path should go, if anywhere.
  *
  * @param string $path Request path (no query string).
- * @return string Target path, or '' for no redirect.
+ * @return string Target path or full URL, or '' for no redirect.
  */
 function mabatau_redirect_target( $path ) {
 	$key = untrailingslashit( strtolower( $path ) );
@@ -93,8 +93,20 @@ function mabatau_maybe_redirect() {
 	}
 	$target = mabatau_redirect_target( '/' . ltrim( $path, '/' ) );
 	if ( '' !== $target ) {
-		wp_safe_redirect( home_url( $target ), 301, 'mabatau-core' );
+		wp_safe_redirect( str_starts_with( $target, '/' ) ? home_url( $target ) : $target, 301, 'mabatau-core' );
 		exit;
 	}
 }
 add_action( 'parse_request', 'mabatau_maybe_redirect', 1 );
+
+/**
+ * The School of Excellence has its own website: allow the redirect to it.
+ *
+ * @param string[] $hosts Allowed hosts.
+ * @return string[]
+ */
+function mabatau_redirect_hosts( $hosts ) {
+	$hosts[] = 'mse-training.co.za';
+	return $hosts;
+}
+add_filter( 'allowed_redirect_hosts', 'mabatau_redirect_hosts' );

@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- wp:navigation-link {"label":"Agricultural development","url":"/services/agricultural-development/","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Water and pump services","url":"/services/water-and-pump-services/","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Construction and civil works","url":"/services/construction-and-civil-works/","kind":"custom"} /-->
-<!-- wp:navigation-link {"label":"School of Excellence","url":"/school-of-excellence/","kind":"custom"} /-->
+<!-- wp:navigation-link {"label":"School of Excellence","opensInNewTab":true,"rel":"noopener","url":"https://mse-training.co.za/","kind":"custom"} /-->
 <!-- /wp:navigation -->
 <!-- wp:navigation {"ariaLabel":"Company","overlayMenu":"never","layout":{"type":"flex","orientation":"vertical"}} -->
 <!-- wp:navigation-link {"label":"Our journey","url":"/our-journey/","kind":"custom"} /-->

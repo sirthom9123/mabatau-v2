@@ -51,12 +51,6 @@ function mabatau_setup_pages() {
 			'template' => 'page-full',
 			'seo'      => array( 'Construction and civil works | Mabatau Group', 'General building, civil works, bulk water reticulation, fencing and cattle kraals from Mabatau Group in Bloemfontein.' ),
 		),
-		'school-of-excellence'                     => array(
-			'title'    => 'School of Excellence',
-			'pattern'  => 'mabatau/page-school',
-			'template' => 'page-full',
-			'seo'      => array( 'School of Excellence | Mabatau Group', 'Mabatau School of Excellence, in the Free State, trains people in agriculture, welding, bricklaying and plumbing.' ),
-		),
 		'contact'                                  => array(
 			'title'    => 'Contact',
 			'pattern'  => 'mabatau/page-contact',
@@ -182,7 +176,8 @@ function mabatau_setup_link_photos( $content ) {
  */
 function mabatau_setup_milestones() {
 	$file = MABATAU_CORE_DIR . 'data/milestones.json';
-	if ( array_sum( (array) wp_count_posts( 'mabatau_milestone' ) ) > 0 ) {
+	$counts = array_diff_key( (array) wp_count_posts( 'mabatau_milestone' ), array( 'auto-draft' => 0 ) );
+	if ( array_sum( $counts ) > 0 ) {
 		return 'Milestones already exist. Left as they are.';
 	}
 	$items = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
@@ -227,6 +222,25 @@ function mabatau_setup_remove_samples() {
 }
 
 /**
+ * Is a page with this slug in the Trash?
+ *
+ * @param string $slug Page slug.
+ * @return bool
+ */
+function mabatau_setup_in_trash( $slug ) {
+	return (bool) get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'trash',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_wp_desired_post_slug', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- setup only.
+			'meta_value'     => $slug, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- setup only.
+		)
+	);
+}
+
+/**
  * Run the setup.
  *
  * @return string[] Log lines.
@@ -245,13 +259,21 @@ function mabatau_setup_run() {
 			$log[]        = sprintf( 'Page /%s/ already exists. Left as it is.', $path );
 			continue;
 		}
+		$parent = dirname( $path );
+		if ( ! $existing && mabatau_setup_in_trash( basename( $path ) ) ) {
+			$log[] = sprintf( 'Page /%s/ is in the Trash. Restore it, or delete it permanently, then run setup again.', $path );
+			continue;
+		}
+		if ( '.' !== $parent && ! isset( $ids[ $parent ] ) ) {
+			$log[] = sprintf( 'Skipped /%1$s/: its parent page /%2$s/ is missing.', $path, $parent );
+			continue;
+		}
 		$content = mabatau_setup_pattern_content( $page['pattern'] );
 		if ( '' === $content ) {
 			$log[] = sprintf( 'Could not create /%s/: its pattern is missing.', $path );
 			continue;
 		}
-		$parent = dirname( $path );
-		$id     = wp_insert_post(
+		$id = wp_insert_post(
 			array(
 				// WordPress installs a draft Privacy Policy on the same slug: fill that one.
 				'ID'           => $is_draft ? $existing->ID : 0,
@@ -287,13 +309,16 @@ function mabatau_setup_run() {
 	if ( isset( $ids['privacy-policy'] ) ) {
 		update_option( 'wp_page_for_privacy_policy', $ids['privacy-policy'] );
 	}
-	update_option( 'blogname', 'Mabatau Group' );
-	update_option( 'blogdescription', 'Farming, building, water and skills training' );
+	if ( ! get_option( 'mabatau_setup_done' ) ) {
+		update_option( 'blogname', 'Mabatau Group' );
+		update_option( 'blogdescription', 'Farming, building, water and skills training' );
+		update_option( 'mabatau_setup_done', 1, false );
+	}
 	update_option( 'timezone_string', 'Africa/Johannesburg' );
 	update_option( 'date_format', 'j F Y' );
 	update_option( 'default_comment_status', 'closed' );
 	update_option( 'default_ping_status', 'closed' );
-	$log[] = 'Set Home as the front page, the site title, tagline and time zone.';
+	$log[] = 'Set Home as the front page and checked the site settings.';
 
 	// Pages 404 on Apache/LiteSpeed until these rules are in .htaccess.
 	global $wp_rewrite;

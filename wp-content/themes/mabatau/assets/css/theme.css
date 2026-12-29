@@ -6,7 +6,8 @@
 body { overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; height: auto; }
 a:hover { text-decoration-thickness: 2px; }
-:where(a, button, input, textarea, [tabindex]):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+:where(a, button, input, textarea, [tabindex]):focus-visible { outline: 3px solid var(--mb-focus, #081f50); outline-offset: 3px; }
+.has-navy-background-color, .has-soil-background-color, .has-clay-background-color, .has-subsoil-background-color, .has-orange-background-color, .mb-pipe--left { --mb-focus: #fff; }
 .skip-link.screen-reader-text:focus { background: #fff; color: var(--wp--preset--color--navy); padding: 14px 18px; z-index: 100; }
 .wp-site-blocks > *, .mb-main > *, .mb-main .wp-block-post-content > * { margin-block: 0; }
 
@@ -24,19 +25,17 @@ a:hover { text-decoration-thickness: 2px; }
 .mb-menu .wp-block-navigation a:hover, .mb-menu a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .mb-menu .wp-block-navigation .mb-nav-button a { padding: 14px 24px 12px; background: var(--wp--preset--color--orange); color: #fff; border-radius: 6px; }
 .mb-menu .wp-block-navigation .mb-nav-button a:hover { background: var(--wp--preset--color--soil); }
-.mb-menu .mb-nav-button a:focus-visible { outline-color: var(--wp--preset--color--navy); }
 .mb-menu-button {
 	min-height: 48px; padding: 4px 18px 0; font: inherit; font-weight: 700; font-size: 16px; color: #fff;
 	background: var(--wp--preset--color--navy); border: 0; border-radius: 6px; cursor: pointer;
 }
-.mb-menu-button:focus-visible { outline-color: var(--wp--preset--color--navy); }
 @media (min-width: 860px) { .mb-menu-button { display: none; } }
 @media (max-width: 859.98px) {
 	.mb-header.mb-header { flex-wrap: wrap; }
 	.mb-header.has-menu-button .mb-menu { display: none; }
 	.mb-header.is-open .mb-menu {
 		display: block; position: absolute; z-index: 6; left: 20px; right: 20px; top: 100%; padding: 10px 22px;
-		background: var(--wp--preset--color--navy); color: #fff; border-radius: 6px;
+		background: var(--wp--preset--color--navy); color: #fff; border-radius: 6px; --mb-focus: #fff;
 	}
 	.mb-header.is-open .wp-block-navigation, .mb-header.is-open .wp-block-navigation__container { display: flex; flex-direction: column; align-items: stretch; gap: 0; font-size: 19px; width: 100%; }
 	.mb-header.is-open .mb-menu .wp-block-navigation a { display: block; padding: 13px 0; background: none; }
@@ -138,7 +137,6 @@ a:hover { text-decoration-thickness: 2px; }
 .mb-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .mb-page-title.mb-page-title { padding-block: 64px 72px; }
 .mb-page-title--contact.mb-page-title--contact { padding-bottom: 96px; }
-.mb-school-top.mb-school-top { padding-block: 104px 84px; }
 
 /* Borehole diagram */
 .mb-diagram-title.mb-diagram-title { padding-block: 96px 40px; }
