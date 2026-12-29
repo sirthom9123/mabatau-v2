@@ -32,7 +32,9 @@ t( 'private address goes to the login page', 302 === $code && (bool) preg_match(
 t( 'private address: cookie is HttpOnly, and does not hold the key', '' !== $cookie && false !== stripos( $m[2], 'httponly' ) && ! str_contains( $cookie, $key ) );
 t( 'private address is never cached', str_contains( $body, 'no-store' ) && str_contains( $body, 'X-LiteSpeed-Cache-Control: no-cache' ) );
 t( 'private address works without the last slash', 302 === get( "/wp-admin-$key" )[0] );
-t( 'open: login form with the cookie', str_contains( get( '/wp-login.php', $cookie )[1], 'user_login' ) );
+$form = get( '/wp-login.php', $cookie )[1];
+t( 'open: login form with the cookie', str_contains( $form, 'user_login' ) );
+t( 'login form is never cached', str_contains( $form, 'no-store' ) && str_contains( $form, 'X-LiteSpeed-Cache-Control: no-cache' ) );
 t( 'open: lost password with the cookie', 200 === get( '/wp-login.php?action=lostpassword', $cookie )[0] );
 t( 'open: wp-admin with the cookie goes to the login page', 302 === get( '/wp-admin/', $cookie )[0] );
 t( 'reset links in emails still work', 404 !== get( '/wp-login.php?action=rp&key=x&login=y' )[0] );

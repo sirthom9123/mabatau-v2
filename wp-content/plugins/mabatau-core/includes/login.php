@@ -61,13 +61,24 @@ function mabatau_login_open_door() {
 }
 
 /**
+ * Keep caches away from every login answer: a stored login form would be shown to everyone.
+ */
+function mabatau_login_no_cache() {
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- shared by cache plugins.
+	}
+	do_action( 'litespeed_control_set_nocache', 'mabatau login' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's hook.
+	nocache_headers();
+	header( 'X-LiteSpeed-Cache-Control: no-cache' );
+}
+
+/**
  * Plain 404, the same for every closed address.
  */
 function mabatau_login_not_found() {
+	mabatau_login_no_cache();
 	status_header( 404 );
-	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );
-	header( 'X-LiteSpeed-Cache-Control: no-cache' );
 	printf(
 		'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>%1$s</title></head><body><h1>%1$s</h1><p><a href="%2$s">%3$s</a></p></body></html>',
 		esc_html__( 'Page not found', 'mabatau' ),
@@ -90,8 +101,7 @@ function mabatau_login_guard() {
 	$home = untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
 	if ( hash_equals( $home . '/wp-admin-' . $key, $path ) ) {
 		mabatau_login_open_door();
-		nocache_headers();
-		header( 'X-LiteSpeed-Cache-Control: no-cache' );
+		mabatau_login_no_cache();
 		header( 'Referrer-Policy: no-referrer' );
 		wp_safe_redirect( is_user_logged_in() ? admin_url() : wp_login_url(), 302, 'mabatau-core' );
 		exit;
@@ -99,7 +109,7 @@ function mabatau_login_guard() {
 
 	// Visitors need these two: the enquiry form posts to admin-post.php.
 	global $pagenow;
-	if ( is_admin() && ! is_user_logged_in() && ! wp_doing_ajax() && 'admin-post.php' !== $pagenow && ! mabatau_login_door_open() ) {
+	if ( is_admin() && ! is_user_logged_in() && ! wp_doing_ajax() && 'admin-post.php' !== $pagenow && ! wp_is_recovery_mode() && ! mabatau_login_door_open() ) {
 		mabatau_login_not_found();
 	}
 }
@@ -109,7 +119,12 @@ add_action( 'init', 'mabatau_login_guard', 1 );
  * Close wp-login.php, except for links WordPress sends by email and for people already logged in.
  */
 function mabatau_login_page_guard() {
-	if ( '' === mabatau_login_key() || is_user_logged_in() || mabatau_login_door_open() ) {
+	if ( '' === mabatau_login_key() ) {
+		return;
+	}
+	mabatau_login_no_cache();
+	// Recovery mode: a signed link that WordPress emails to the admin after a fatal error.
+	if ( is_user_logged_in() || mabatau_login_door_open() || wp_is_recovery_mode() ) {
 		return;
 	}
 	// The same rules as wp-login.php, which reads the action from here and treats an unknown one as a login.
