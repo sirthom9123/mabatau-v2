@@ -190,8 +190,8 @@ add_action( 'wp_login', 'mabatau_login_ok' );
  */
 function mabatau_login_generic_error( $error ) {
 	// Password reset uses this filter too, and needs its own messages. WordPress treats any unknown action as a login.
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check.
-	$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared, exactly as WordPress does.
+	$action = isset( $_REQUEST['action'] ) ? wp_unslash( $_REQUEST['action'] ) : 'login';
 	if ( in_array( $action, array( 'lostpassword', 'retrievepassword', 'rp', 'resetpass' ), true ) ) {
 		return $error;
 	}

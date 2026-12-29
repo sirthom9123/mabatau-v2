@@ -145,7 +145,7 @@ check( 'author archive and search are 404', 404 === fetch( '/author/' . $login->
 foreach ( array( '/?s=water&feed=rss2', '/author/' . $login->user_nicename . '/feed/', '/feed/' ) as $feed ) {
 	check( "$feed does not name the login", ! str_contains( fetch( $feed )[1], $login->user_login ) );
 }
-foreach ( array( '', '?action=x' ) as $query ) {
+foreach ( array( '', '?action=x', '?action=RP' ) as $query ) {
 	$try = fetch( '/wp-login.php' . $query, array( 'method' => 'POST', 'body' => array( 'log' => 'nobody-here', 'pwd' => 'wrong' ) ) )[1];
 	check( "wp-login.php$query gives nothing away", str_contains( $try, 'The login details are not correct' ) && ! str_contains( $try, 'not registered' ) );
 }
