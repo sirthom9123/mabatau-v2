@@ -62,6 +62,8 @@ foreach ( array( '/', '/contact/', '/privacy-policy/', '/terms/' ) as $path ) {
 	$html = fetch( $path )[1];
 	check( "$path shows the right email address", str_contains( $html, 'info@mabataugroup.co.za' ) && ! str_contains( $html, 'info@mabataugroup.com' ) );
 }
+check( 'mail route follows wp-config', ( mabatau_smtp_on() ? 'smtp' : ( '' !== mabatau_resend_config( 'API_KEY' ) ? 'resend' : 'server' ) ) === mabatau_mail_route() );
+check( 'privacy policy does not name Resend', ! str_contains( fetch( '/privacy-policy/' )[1], 'Resend' ) );
 check( 'unknown page is 404', 404 === fetch( '/no-such-page/' )[0] );
 check( 'empty projects archive is 404', wp_count_posts( 'mabatau_project' )->publish > 0 || 404 === fetch( '/projects/' )[0] );
 
