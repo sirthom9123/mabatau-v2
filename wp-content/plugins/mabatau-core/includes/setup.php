@@ -373,3 +373,34 @@ function mabatau_setup_render_box() {
 	</form>
 	<?php
 }
+
+/**
+ * One-time fix for sites set up with 0.1.1 or older: the pages showed an address on a domain that does not exist.
+ */
+function mabatau_fix_contact_address() {
+	if ( get_option( 'mabatau_address_fixed' ) || wp_doing_ajax() || ! current_user_can( 'manage_options' ) || ! current_user_can( 'unfiltered_html' ) ) {
+		return;
+	}
+	$pages = get_posts(
+		array(
+			'post_type'   => 'page',
+			'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+			'numberposts' => -1,
+		)
+	);
+	foreach ( $pages as $page ) {
+		$content = str_replace( 'info@mabataugroup.com', 'info@mabataugroup.co.za', $page->post_content );
+		if ( $content !== $page->post_content ) {
+			wp_update_post(
+				wp_slash(
+					array(
+						'ID'           => $page->ID,
+						'post_content' => $content,
+					)
+				)
+			);
+		}
+	}
+	update_option( 'mabatau_address_fixed', 1, false );
+}
+add_action( 'admin_init', 'mabatau_fix_contact_address' );

@@ -210,7 +210,7 @@ function mabatau_seo_head() {
 			'name'     => 'Mabatau Group (Pty) Ltd',
 			'url'      => home_url( '/' ),
 			'logo'     => get_theme_file_uri( 'assets/images/site-icon.png' ),
-			'email'    => 'info@mabataugroup.com',
+			'email'    => 'info@mabataugroup.co.za',
 			'address'  => array(
 				'@type'           => 'PostalAddress',
 				'streetAddress'   => '19 Mill Street, Hamilton',

@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 <p><strong>Phone</strong><br><a href="tel:+27637558272">063 755 8272</a><br><a href="tel:+27514931425">051 493 1425</a></p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph -->
-<p><strong>Email</strong><br><a href="mailto:info@mabataugroup.com">info@mabataugroup.com</a></p>
+<p><strong>Email</strong><br><a href="mailto:info@mabataugroup.co.za">info@mabataugroup.co.za</a></p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph -->
 <p><strong>Office</strong><br>19 Mill Street, Hamilton<br>Bloemfontein, 9301</p>

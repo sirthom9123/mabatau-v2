@@ -3,7 +3,7 @@
  * Plugin Name: Mabatau Core
  * Plugin URI: https://mabataugroup.co.za/
  * Description: Site functionality for mabataugroup.co.za: enquiries, Milestones, Projects, SEO, redirects and hardening.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires at least: 6.6
  * Requires PHP: 8.0
  * Author: Yehuda Solutions (Pty) Ltd
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MABATAU_CORE_VERSION', '0.1.1' );
+define( 'MABATAU_CORE_VERSION', '0.1.2' );
 define( 'MABATAU_CORE_FILE', __FILE__ );
 define( 'MABATAU_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MABATAU_CORE_URL', plugin_dir_url( __FILE__ ) );

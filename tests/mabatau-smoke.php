@@ -58,6 +58,10 @@ check( 'extra redirects: only paths on this site', '/old/ /new/' === mabatau_red
 preg_match_all( '#<a\b[^>]*href="https://mse-training\.co\.za/"[^>]*>#', fetch( '/' )[1], $school );
 check( 'School of Excellence links (menu, band, footer) open the training site in a new tab', 3 === count( $school[0] ) && 3 === count( preg_grep( '#target="_blank"#', $school[0] ) ) && 3 === count( preg_grep( '#noopener#', $school[0] ) ), implode( ' ', $school[0] ) );
 check( 'School of Excellence has no page here', 404 === fetch( '/school-of-excellence/' )[0] );
+foreach ( array( '/', '/contact/', '/privacy-policy/', '/terms/' ) as $path ) {
+	$html = fetch( $path )[1];
+	check( "$path shows the right email address", str_contains( $html, 'info@mabataugroup.co.za' ) && ! str_contains( $html, 'info@mabataugroup.com' ) );
+}
 check( 'unknown page is 404', 404 === fetch( '/no-such-page/' )[0] );
 check( 'empty projects archive is 404', wp_count_posts( 'mabatau_project' )->publish > 0 || 404 === fetch( '/projects/' )[0] );
 

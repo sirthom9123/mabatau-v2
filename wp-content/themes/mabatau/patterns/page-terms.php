@@ -69,5 +69,5 @@ defined( 'ABSPATH' ) || exit;
 <h2 class="wp-block-heading">Contact</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->
-<p>Email: <a href="mailto:info@mabataugroup.com">info@mabataugroup.com</a>.</p>
+<p>Email: <a href="mailto:info@mabataugroup.co.za">info@mabataugroup.co.za</a>.</p>
 <!-- /wp:paragraph -->

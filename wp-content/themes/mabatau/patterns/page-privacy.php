@@ -66,7 +66,7 @@ defined( 'ABSPATH' ) || exit;
 <h2 class="wp-block-heading">Your rights</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->
-<p>You may ask what we hold about you, ask us to correct or delete it, object to how we use it, or withdraw your consent. Write to <a href="mailto:info@mabataugroup.com">info@mabataugroup.com</a>.</p>
+<p>You may ask what we hold about you, ask us to correct or delete it, object to how we use it, or withdraw your consent. Write to <a href="mailto:info@mabataugroup.co.za">info@mabataugroup.co.za</a>.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph -->
 <p>You may also complain to the Information Regulator: <a href="https://inforegulator.org.za/">inforegulator.org.za</a>.</p>
@@ -75,5 +75,5 @@ defined( 'ABSPATH' ) || exit;
 <h2 class="wp-block-heading">Changes and contact</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->
-<p>If this policy changes, the new version will be on this page with a new date. Mabatau Group (Pty) Ltd, 19 Mill Street, Hamilton, Bloemfontein, 9301. Email: <a href="mailto:info@mabataugroup.com">info@mabataugroup.com</a>.</p>
+<p>If this policy changes, the new version will be on this page with a new date. Mabatau Group (Pty) Ltd, 19 Mill Street, Hamilton, Bloemfontein, 9301. Email: <a href="mailto:info@mabataugroup.co.za">info@mabataugroup.co.za</a>.</p>
 <!-- /wp:paragraph -->

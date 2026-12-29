@@ -2,7 +2,7 @@
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: Proprietary
 
 Site functionality for mabataugroup.co.za.
@@ -21,6 +21,9 @@ Email goes through Resend. In wp-config.php only, never in the repo:
   define( 'MABATAU_RESEND_FROM_EMAIL', '...' );  // on a domain verified in Resend
 
 == Changelog ==
+
+= 0.1.2 =
+* Corrected the contact email address, also on pages that already exist.
 
 = 0.1.1 =
 * Enquiry form: a quick correction is no longer dropped, and pages with the form are never cached.
