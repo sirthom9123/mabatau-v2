@@ -378,6 +378,10 @@ function mabatau_setup_render_box() {
  * One-time fix for sites set up with 0.1.1 or older: the pages showed an address on a domain that does not exist.
  */
 function mabatau_fix_contact_address() {
+	// Only on a plain page view: during a save, the form being saved would be applied to these pages too.
+	if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		return;
+	}
 	if ( get_option( 'mabatau_address_fixed' ) || wp_doing_ajax() || ! current_user_can( 'manage_options' ) || ! current_user_can( 'unfiltered_html' ) ) {
 		return;
 	}
@@ -388,10 +392,11 @@ function mabatau_fix_contact_address() {
 			'numberposts' => -1,
 		)
 	);
+	$failed = false;
 	foreach ( $pages as $page ) {
 		$content = str_replace( 'info@mabataugroup.com', 'info@mabataugroup.co.za', $page->post_content );
 		if ( $content !== $page->post_content ) {
-			wp_update_post(
+			$result = wp_update_post(
 				wp_slash(
 					array(
 						'ID'           => $page->ID,
@@ -399,8 +404,11 @@ function mabatau_fix_contact_address() {
 					)
 				)
 			);
+			$failed = $failed || ! $result;
 		}
 	}
-	update_option( 'mabatau_address_fixed', 1, false );
+	if ( ! $failed ) {
+		update_option( 'mabatau_address_fixed', 1, false );
+	}
 }
 add_action( 'admin_init', 'mabatau_fix_contact_address' );
