@@ -142,6 +142,16 @@ check( 'WordPress version hidden', ! str_contains( fetch( '/' )[1], 'ver=' . get
 
 $login = get_users( array( 'role' => 'administrator', 'number' => 1 ) )[0];
 check( 'author archive and search are 404', 404 === fetch( '/author/' . $login->user_nicename . '/' )[0] && 404 === fetch( '/?s=water' )[0] );
+foreach ( array( '/?s=water&feed=rss2', '/author/' . $login->user_nicename . '/feed/', '/feed/' ) as $feed ) {
+	check( "$feed does not name the login", ! str_contains( fetch( $feed )[1], $login->user_login ) );
+}
+foreach ( array( '', '?action=x' ) as $query ) {
+	$try = fetch( '/wp-login.php' . $query, array( 'method' => 'POST', 'body' => array( 'log' => 'nobody-here', 'pwd' => 'wrong' ) ) )[1];
+	check( "wp-login.php$query gives nothing away", str_contains( $try, 'The login details are not correct' ) && ! str_contains( $try, 'not registered' ) );
+}
+foreach ( array( '127.0.0.1', '::1' ) as $ip ) {
+	delete_transient( 'mabatau_login_' . substr( wp_hash( $ip, 'nonce' ), 0, 20 ) );
+}
 $embed = fetch( '/wp-json/oembed/1.0/embed?url=' . rawurlencode( $base . '/contact/' ) );
 check( 'oEmbed does not name the author', 200 === $embed[0] && ! str_contains( $embed[1], 'author_' ) );
 

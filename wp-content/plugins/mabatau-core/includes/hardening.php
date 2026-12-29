@@ -82,9 +82,23 @@ function mabatau_close_unused_views() {
 		$wp_query->set_404();
 		status_header( 404 );
 		nocache_headers();
+		if ( is_feed() ) {
+			exit; // WordPress would still print the feed after a 404.
+		}
 	}
 }
 add_action( 'template_redirect', 'mabatau_close_unused_views', 2 );
+
+/**
+ * Feeds name the site as the author, not the login.
+ *
+ * @param string|null $name Author name.
+ * @return string|null
+ */
+function mabatau_feed_author( $name ) {
+	return is_feed() ? get_bloginfo( 'name' ) : $name;
+}
+add_filter( 'the_author', 'mabatau_feed_author' );
 
 /**
  * Keep the author's login name out of oEmbed responses.
@@ -175,10 +189,10 @@ add_action( 'wp_login', 'mabatau_login_ok' );
  * @return string
  */
 function mabatau_login_generic_error( $error ) {
-	// Password reset uses this filter too, and needs its own messages.
+	// Password reset uses this filter too, and needs its own messages. WordPress treats any unknown action as a login.
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check.
 	$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : 'login';
-	if ( 'login' !== $action ) {
+	if ( in_array( $action, array( 'lostpassword', 'retrievepassword', 'rp', 'resetpass' ), true ) ) {
 		return $error;
 	}
 	if ( str_contains( (string) $error, __( 'Too many failed login attempts', 'mabatau' ) ) ) {

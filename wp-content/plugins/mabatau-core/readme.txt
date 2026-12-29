@@ -2,7 +2,7 @@
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: Proprietary
 
 Site functionality for mabataugroup.co.za.
@@ -21,6 +21,12 @@ Email goes through Resend. In wp-config.php only, never in the repo:
   define( 'MABATAU_RESEND_FROM_EMAIL', '...' );  // on a domain verified in Resend
 
 == Changelog ==
+
+= 0.1.1 =
+* Enquiry form: a quick correction is no longer dropped, and pages with the form are never cached.
+* Login names no longer show in author pages, search, feeds or oEmbed.
+* Site setup skips pages that are in the Trash.
+* The School of Excellence redirect goes to mse-training.co.za.
 
 = 0.1.0 =
 * First build.
