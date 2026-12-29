@@ -1,0 +1,27 @@
+/* Mabatau enquiry form. Uses the theme colours, with fallbacks. */
+.mf-form { display: grid; gap: 18px; color: var(--wp--preset--color--navy, #081f50); --mf-error: #a3200d; }
+.mf-field { min-width: 0; }
+.mf-field label { display: block; font-weight: 600; margin-bottom: 6px; }
+.mf-field :is(input[type="text"], input[type="tel"], textarea) {
+	width: 100%; box-sizing: border-box; min-height: 52px; padding: 12px 14px;
+	font-family: inherit; font-size: 17px; font-weight: 500; line-height: 1.4; color: inherit;
+	background: #fff; border: 2px solid var(--wp--preset--color--navy, #081f50); border-radius: 6px;
+}
+.mf-field textarea { display: block; min-height: 124px; resize: vertical; }
+.mf-field.has-error :is(input, textarea) { border-color: var(--mf-error); }
+.mf-field label.mf-consent { display: flex; gap: 12px; align-items: flex-start; margin: 0; font-weight: 400; }
+.mf-consent input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--wp--preset--color--orange, #c8431a); }
+.mf-error { margin: 6px 0 0; color: var(--mf-error); font-weight: 600; font-size: 16px; }
+.mf-summary { padding: 14px 18px; border: 2px solid var(--mf-error); border-radius: 6px; color: var(--mf-error); font-weight: 600; }
+.mf-summary p { margin: 0; }
+.mf-submit {
+	min-height: 54px; padding: 4px 28px 0; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.2; color: #fff;
+	background: var(--wp--preset--color--orange, #c8431a); border: 0; border-radius: 6px; cursor: pointer;
+}
+.mf-submit:hover { background: var(--wp--preset--color--soil, #a8431c); }
+.mf-form :focus-visible { outline: 3px solid var(--wp--preset--color--water, #2f7fc4); outline-offset: 2px; }
+.mf-thanks { padding: 28px; border: 2px solid var(--wp--preset--color--navy, #081f50); border-radius: 6px; }
+.mf-thanks > * { margin: 0; }
+.mf-thanks p { margin-top: 10px; }
+/* Honeypot: off screen, not display:none (some bots skip hidden fields). */
+.mf-hp { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }

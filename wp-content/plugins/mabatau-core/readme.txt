@@ -1,0 +1,26 @@
+=== Mabatau Core ===
+Requires at least: 6.6
+Tested up to: 7.1
+Requires PHP: 8.0
+Stable tag: 0.1.0
+License: Proprietary
+
+Site functionality for mabataugroup.co.za.
+
+== Description ==
+
+* Enquiry form: shortcode [mabatau_enquiry]. Entries are saved privately (admins only) and emailed to the address in Settings > Mabatau.
+* Milestones: the story on Our journey ([mabatau_timeline]) and the short list on Home ([mabatau_milestones]).
+* Projects: /projects/ stays a 404 until the first project is published.
+* SEO fields, Open Graph, Organization data, 301 redirects from the old site, hardening.
+* Site setup: Settings > Mabatau > Run site setup.
+
+Email goes through Resend. In wp-config.php only, never in the repo:
+
+  define( 'MABATAU_RESEND_API_KEY', '...' );
+  define( 'MABATAU_RESEND_FROM_EMAIL', '...' );  // on a domain verified in Resend
+
+== Changelog ==
+
+= 0.1.0 =
+* First build.
