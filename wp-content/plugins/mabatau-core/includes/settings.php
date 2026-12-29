@@ -154,6 +154,7 @@ function mabatau_settings_page() {
 			</table>
 			<?php submit_button(); ?>
 		</form>
+		<?php mabatau_login_render_box(); ?>
 		<?php mabatau_setup_render_box(); ?>
 	</div>
 	<?php

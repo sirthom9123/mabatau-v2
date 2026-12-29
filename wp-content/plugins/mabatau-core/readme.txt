@@ -2,7 +2,7 @@
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: Proprietary
 
 Site functionality for mabataugroup.co.za.
@@ -28,6 +28,9 @@ Or through Resend, if no SMTP setting is present:
   define( 'MABATAU_RESEND_FROM_EMAIL', '...' );  // on a domain verified in Resend
 
 == Changelog ==
+
+= 0.1.4 =
+* Optional private login address: set MABATAU_LOGIN_KEY in wp-config.php.
 
 = 0.1.3 =
 * Email can go through SMTP.
