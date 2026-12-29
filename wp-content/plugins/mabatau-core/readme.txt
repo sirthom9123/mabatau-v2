@@ -2,7 +2,7 @@
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: Proprietary
 
 Site functionality for mabataugroup.co.za.
@@ -15,12 +15,24 @@ Site functionality for mabataugroup.co.za.
 * SEO fields, Open Graph, Organization data, 301 redirects from the old site, hardening.
 * Site setup: Settings > Mabatau > Run site setup.
 
-Email goes through Resend. In wp-config.php only, never in the repo:
+Email goes through SMTP. In wp-config.php only, never in the repo:
+
+  define( 'MABATAU_SMTP_HOST', '...' );
+  define( 'MABATAU_SMTP_USER', '...' );  // the full email address; mail is sent from it
+  define( 'MABATAU_SMTP_PASS', '...' );
+  define( 'MABATAU_SMTP_PORT', 465 );    // or 587; always encrypted
+
+Or through Resend, if no SMTP setting is present:
 
   define( 'MABATAU_RESEND_API_KEY', '...' );
   define( 'MABATAU_RESEND_FROM_EMAIL', '...' );  // on a domain verified in Resend
 
 == Changelog ==
+
+= 0.1.3 =
+* Email can go through SMTP.
+* A failed enquiry email shows the reason on the enquiry.
+* Privacy policy no longer names Resend.
 
 = 0.1.2 =
 * Corrected the contact email address, also on pages that already exist.

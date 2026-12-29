@@ -1,16 +1,113 @@
 <?php
 /**
- * Send wp_mail() through the Resend HTTP API when a key is configured (production).
+ * How wp_mail() sends: SMTP if it is configured, else Resend if it is, else the server's own mail.
  *
  * Config lives in wp-config, never in the repo:
+ *   MABATAU_SMTP_HOST / MABATAU_SMTP_USER / MABATAU_SMTP_PASS / MABATAU_SMTP_PORT (465 if left out)
  *   MABATAU_RESEND_API_KEY / MABATAU_RESEND_FROM_EMAIL / MABATAU_RESEND_FROM_NAME
- * There is no default sender: the address must be on a domain verified in Resend.
- * Without a key, WordPress sends mail the normal way.
+ * SMTP sends from the mailbox it logs in to, always encrypted.
+ * Resend has no default sender: the address must be on a domain verified in Resend.
  *
  * @package MabatauCore
  */
 
 defined( 'ABSPATH' ) || exit;
+
+/**
+ * Read an SMTP setting from wp-config.
+ *
+ * @param string $name HOST|USER|PASS|PORT.
+ * @return string
+ */
+function mabatau_smtp_config( $name ) {
+	$constant = 'MABATAU_SMTP_' . $name;
+	return defined( $constant ) ? (string) constant( $constant ) : '';
+}
+
+/**
+ * Has SMTP been chosen? True as soon as one setting is filled in, so a half-done setup is reported, not ignored.
+ *
+ * @return bool
+ */
+function mabatau_smtp_on() {
+	return '' !== mabatau_smtp_config( 'HOST' ) . mabatau_smtp_config( 'USER' ) . mabatau_smtp_config( 'PASS' );
+}
+
+/**
+ * Which route wp_mail() takes.
+ *
+ * @return string smtp|resend|server
+ */
+function mabatau_mail_route() {
+	if ( mabatau_smtp_on() ) {
+		return 'smtp';
+	}
+	return '' !== mabatau_resend_config( 'API_KEY' ) ? 'resend' : 'server';
+}
+
+/**
+ * Stop with a clear reason when the SMTP settings are incomplete.
+ *
+ * @param null|bool $result Null to let WordPress send.
+ * @return null|bool
+ */
+function mabatau_smtp_check( $result ) {
+	if ( null !== $result || ! mabatau_smtp_on() ) {
+		return $result;
+	}
+	if ( '' === mabatau_smtp_config( 'HOST' ) || '' === mabatau_smtp_config( 'PASS' ) || ! is_email( mabatau_smtp_config( 'USER' ) ) ) {
+		do_action( 'wp_mail_failed', new WP_Error( 'mabatau_smtp_incomplete', 'SMTP: MABATAU_SMTP_HOST, MABATAU_SMTP_USER (the full email address) and MABATAU_SMTP_PASS are all needed.' ) );
+		return false;
+	}
+	return $result;
+}
+add_filter( 'pre_wp_mail', 'mabatau_smtp_check', 5 );
+
+/**
+ * Point PHPMailer at the SMTP server.
+ *
+ * @param PHPMailer\PHPMailer\PHPMailer $mailer Mailer.
+ */
+function mabatau_smtp_setup( $mailer ) {
+	if ( ! mabatau_smtp_on() ) {
+		return;
+	}
+	$port = (int) mabatau_smtp_config( 'PORT' );
+	$port = $port > 0 ? $port : 465;
+	// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- PHPMailer's names.
+	$mailer->isSMTP();
+	$mailer->Host       = mabatau_smtp_config( 'HOST' );
+	$mailer->Port       = $port;
+	$mailer->SMTPSecure = 465 === $port ? 'ssl' : 'tls';
+	$mailer->SMTPAuth   = true;
+	$mailer->Username   = mabatau_smtp_config( 'USER' );
+	$mailer->Password   = mabatau_smtp_config( 'PASS' );
+	$mailer->Timeout    = 15;
+	// phpcs:enable
+}
+add_action( 'phpmailer_init', 'mabatau_smtp_setup' );
+
+/**
+ * Send from the mailbox that logs in. Mail servers refuse or distrust any other sender.
+ *
+ * @param string $email Sender address.
+ * @return string
+ */
+function mabatau_smtp_from( $email ) {
+	return mabatau_smtp_on() ? mabatau_smtp_config( 'USER' ) : $email;
+}
+add_filter( 'wp_mail_from', 'mabatau_smtp_from', 20 );
+
+/**
+ * Sender name.
+ *
+ * @param string $name Sender name.
+ * @return string
+ */
+function mabatau_smtp_from_name( $name ) {
+	return mabatau_smtp_on() && 'WordPress' === $name ? 'Mabatau Group' : $name;
+}
+add_filter( 'wp_mail_from_name', 'mabatau_smtp_from_name', 20 );
 
 /**
  * Read a Resend setting from wp-config.
@@ -57,7 +154,7 @@ function mabatau_resend_addresses( $list ) {
  */
 function mabatau_resend_send( $result, $atts ) {
 	$key = mabatau_resend_config( 'API_KEY' );
-	if ( null !== $result || '' === $key || ! empty( $atts['attachments'] ) ) {
+	if ( null !== $result || mabatau_smtp_on() || '' === $key || ! empty( $atts['attachments'] ) ) {
 		return $result;
 	}
 

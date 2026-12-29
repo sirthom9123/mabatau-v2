@@ -42,7 +42,7 @@ defined( 'ABSPATH' ) || exit;
 <h2 class="wp-block-heading">Who sees it</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->
-<p>People at Mabatau who deal with enquiries, and the companies that run our website and email for us. Enquiry emails are sent through Resend, which may process them outside South Africa. We only transfer details to another country where section 72 of POPIA allows it.</p>
+<p>People at Mabatau who deal with enquiries, and the companies that run our website and email for us. Some of these companies may process details outside South Africa. We only transfer details to another country where section 72 of POPIA allows it.</p>
 <!-- /wp:paragraph -->
 <!-- wp:heading -->
 <h2 class="wp-block-heading">How long we keep it</h2>

@@ -100,9 +100,18 @@ function mabatau_send_enquiry_email( $rows, $name, $enquiry_id ) {
 
 	/* translators: %s: visitor name */
 	$subject = preg_replace( '/[\r\n]+/', ' ', sprintf( __( 'Website enquiry: %s', 'mabatau' ), $name ) );
-	$route   = '' !== mabatau_resend_config( 'API_KEY' ) ? 'resend' : 'server';
+	$route   = mabatau_mail_route();
+	$reason  = '';
+	$catch   = static function ( $error ) use ( &$reason ) {
+		$reason = is_wp_error( $error ) ? $error->get_error_message() : '';
+	};
+	add_action( 'wp_mail_failed', $catch );
 	$sent    = wp_mail( $to, $subject, implode( "\n", $lines ), array( 'Content-Type: text/plain; charset=UTF-8' ) );
+	remove_action( 'wp_mail_failed', $catch );
 	update_post_meta( $enquiry_id, 'mabatau_enquiry_mail', $route . ( $sent ? '-ok' : '-failed' ) );
+	if ( ! $sent && '' !== $reason ) {
+		update_post_meta( $enquiry_id, 'mabatau_enquiry_mail_error', wp_slash( wp_html_excerpt( $reason, 300 ) ) );
+	}
 }
 
 /**
@@ -114,10 +123,12 @@ function mabatau_send_enquiry_email( $rows, $name, $enquiry_id ) {
 function mabatau_enquiry_mail_text( $result ) {
 	$texts = array(
 		'no-address'    => __( 'Not emailed: no enquiry address is set in Settings > Mabatau.', 'mabatau' ),
+		'smtp-ok'       => __( 'Email accepted by the mail server (SMTP).', 'mabatau' ),
+		'smtp-failed'   => __( 'Email FAILED through SMTP. The enquiry is saved here.', 'mabatau' ),
 		'resend-ok'     => __( 'Email accepted by Resend.', 'mabatau' ),
 		'resend-failed' => __( 'Email FAILED through Resend. The enquiry is saved here.', 'mabatau' ),
-		'server-ok'     => __( 'Email accepted by the server (no Resend key set).', 'mabatau' ),
-		'server-failed' => __( 'Email FAILED through the server (no Resend key set). The enquiry is saved here.', 'mabatau' ),
+		'server-ok'     => __( 'Email accepted by the server (no SMTP or Resend set).', 'mabatau' ),
+		'server-failed' => __( 'Email FAILED through the server (no SMTP or Resend set). The enquiry is saved here.', 'mabatau' ),
 	);
 	return $texts[ $result ] ?? '';
 }
@@ -141,6 +152,11 @@ function mabatau_enquiry_meta_box_render( $post ) {
 	/* translators: %s: date */
 	echo '<p>' . esc_html( sprintf( __( 'Received %s', 'mabatau' ), get_the_date( 'j F Y, H:i', $post ) ) ) . '</p>';
 	echo '<p><strong>' . esc_html( mabatau_enquiry_mail_text( (string) get_post_meta( $post->ID, 'mabatau_enquiry_mail', true ) ) ) . '</strong></p>';
+	$reason = (string) get_post_meta( $post->ID, 'mabatau_enquiry_mail_error', true );
+	if ( '' !== $reason ) {
+		/* translators: %s: technical reason */
+		echo '<p>' . esc_html( sprintf( __( 'Reason: %s', 'mabatau' ), $reason ) ) . '</p>';
+	}
 	echo '<table class="widefat striped"><tbody>';
 	foreach ( is_array( $fields ) ? $fields : array() as $label => $value ) {
 		echo '<tr><th style="width:30%">' . esc_html( $label ) . '</th><td>' . nl2br( esc_html( $value ) ) . '</td></tr>';

@@ -375,17 +375,33 @@ function mabatau_setup_render_box() {
 }
 
 /**
- * One-time fix for sites set up with 0.1.1 or older: the pages showed an address on a domain that does not exist.
+ * One-time wording corrections for pages that already exist.
+ *
+ * @return array<string,string> Old text => new text.
  */
-function mabatau_fix_contact_address() {
+function mabatau_page_corrections() {
+	return array(
+		// 0.1.2: the domain in the old address does not exist.
+		'info@mabataugroup.com' => 'info@mabataugroup.co.za',
+		// 0.1.3: email no longer has to go through Resend.
+		'Enquiry emails are sent through Resend, which may process them outside South Africa.' => 'Some of these companies may process details outside South Africa.',
+	);
+}
+
+/**
+ * Apply the corrections once per version of the list.
+ */
+function mabatau_correct_pages() {
 	// Only on a plain page view: during a save, the form being saved would be applied to these pages too.
 	if ( 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 		return;
 	}
-	if ( get_option( 'mabatau_address_fixed' ) || wp_doing_ajax() || ! current_user_can( 'manage_options' ) || ! current_user_can( 'unfiltered_html' ) ) {
+	$fixes = mabatau_page_corrections();
+	$done  = md5( (string) wp_json_encode( $fixes ) );
+	if ( get_option( 'mabatau_corrections_done' ) === $done || wp_doing_ajax() || ! current_user_can( 'manage_options' ) || ! current_user_can( 'unfiltered_html' ) ) {
 		return;
 	}
-	$pages = get_posts(
+	$pages  = get_posts(
 		array(
 			'post_type'   => 'page',
 			'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future' ),
@@ -394,7 +410,7 @@ function mabatau_fix_contact_address() {
 	);
 	$failed = false;
 	foreach ( $pages as $page ) {
-		$content = str_replace( 'info@mabataugroup.com', 'info@mabataugroup.co.za', $page->post_content );
+		$content = strtr( $page->post_content, $fixes );
 		if ( $content !== $page->post_content ) {
 			$result = wp_update_post(
 				wp_slash(
@@ -408,7 +424,8 @@ function mabatau_fix_contact_address() {
 		}
 	}
 	if ( ! $failed ) {
-		update_option( 'mabatau_address_fixed', 1, false );
+		update_option( 'mabatau_corrections_done', $done, false );
+		delete_option( 'mabatau_address_fixed' );
 	}
 }
-add_action( 'admin_init', 'mabatau_fix_contact_address' );
+add_action( 'admin_init', 'mabatau_correct_pages' );
